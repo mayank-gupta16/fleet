@@ -1,4 +1,5 @@
 import { Ace } from "ace-builds";
+import classnames from "classnames";
 import React, { useContext, useEffect, useState } from "react";
 import { useQuery } from "react-query";
 import { RouteComponentProps } from "react-router";
@@ -561,8 +562,13 @@ const NewLabelPage = ({
 
         return (
           <div className={`${baseClass}__host_vitals-fields`}>
-            <label className="form-field__label" htmlFor="criterion-and-value">
-              Label criteria
+            <label
+              className={classnames("form-field__label", {
+                "form-field__label--error": !!formErrors.criteria?.message,
+              })}
+              htmlFor="criterion-and-value"
+            >
+              {formErrors.criteria?.message || "Label criteria"}
             </label>
             <span id="criterion-and-value">
               <Dropdown

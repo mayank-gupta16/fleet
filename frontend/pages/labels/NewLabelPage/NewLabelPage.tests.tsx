@@ -48,10 +48,13 @@ const routerProps = {
 
 const syntaxErrorFor = (sql: string) => validateQuery(sql).error as string;
 
-const renderPage = () => {
+const renderPage = (customHostVitals: { id: number; name: string }[] = []) => {
   mockServer.use(
     http.get(baseUrl("/custom_host_vitals"), () =>
-      HttpResponse.json({ custom_host_vitals: [], count: 0 })
+      HttpResponse.json({
+        custom_host_vitals: customHostVitals,
+        count: customHostVitals.length,
+      })
     ),
     http.get(baseUrl("/scim/details"), () =>
       HttpResponse.json({ last_request: null })
@@ -110,5 +113,23 @@ describe("NewLabelPage dynamic label query", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Enter a query")).toBeInTheDocument();
+  });
+});
+
+describe("NewLabelPage host vitals label criteria", () => {
+  it("shows the criteria error when saving with an empty value", async () => {
+    const { user } = renderPage([{ id: 1, name: "Asset tag" }]);
+
+    const hostVitalsRadio = await screen.findByRole("radio", {
+      name: "Host vitals",
+    });
+    await waitFor(() => expect(hostVitalsRadio).toBeEnabled());
+    await user.click(hostVitalsRadio);
+
+    await user.type(screen.getByLabelText("Name"), "Tagged hosts");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Select a criterion")).toBeInTheDocument();
+    expect(screen.queryByText("Label criteria")).not.toBeInTheDocument();
   });
 });

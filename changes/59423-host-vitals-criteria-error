@@ -1,0 +1,1 @@
+- Fixed the "Host vitals" label form so that saving with an empty criteria value shows a "Select a criterion" error instead of only outlining the fields in red.
